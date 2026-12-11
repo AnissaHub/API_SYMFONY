@@ -1,5 +1,25 @@
+# Fichiers et dossiers générés
 var/cache/*
 var/log/*
 vendor/
-.git/
 node_modules/
+
+# Git
+.git/
+.gitignore
+
+# Fichiers de configuration locaux et secrets
+.env.app
+.env.db
+.env.local
+.env.local.php
+.env.*.local
+.env.dev
+.env.test
+.env.example
+
+# Clés JWT
+config/jwt/*.pem
+
+# Sauvegarde de la base de données
+garage.sql

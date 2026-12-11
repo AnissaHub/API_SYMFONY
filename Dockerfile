@@ -1,7 +1,9 @@
-FROM php:8.2-fpm
+
+FROM php:8.2-apache
 
 WORKDIR /var/www
 
+# Installer les dépendances système et extensions PHP
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
@@ -14,19 +16,46 @@ RUN apt-get update && apt-get install -y \
     intl \
     zip \
     ctype \
-    xml
+    xml \
+    && a2enmod rewrite \
+    && rm -rf /var/lib/apt/lists/*
 
-RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+# Installer Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
-ENV COMPOSER_MEMORY_LIMIT=-1
-ENV APP_ENV=prod
+# Configurer Apache pour servir le dossier public/
+ENV APACHE_DOCUMENT_ROOT=/var/www/public
 
+RUN sed -ri 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/sites-available/000-default.conf \
+    && sed -ri 's!/var/www/!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/apache2.conf
+
+# Envoyer les requêtes vers index.php si le fichier demandé n'existe pas
+RUN printf '%s\n' \
+    '<Directory /var/www/public>' \
+    '    Require all granted' \
+    '    AllowOverride None' \
+    '    FallbackResource /index.php' \
+    '</Directory>' \
+    > /etc/apache2/conf-available/symfony.conf \
+    && a2enconf symfony
+
+# Copier le projet
 COPY . .
 
-RUN rm -rf var/cache/* var/log/*
+# Installer uniquement les dépendances de production
+ENV APP_ENV=prod
+ENV APP_DEBUG=0
+ENV COMPOSER_MEMORY_LIMIT=-1
 
-RUN composer install --optimize-autoloader --no-scripts
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction
 
-EXPOSE 9000
+# Permissions Symfony
+RUN mkdir -p var/cache var/log \
+    && chown -R www-data:www-data var
 
-CMD php bin/console cache:clear --env=prod --no-debug && php-fpm
+EXPOSE 80

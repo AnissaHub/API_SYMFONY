@@ -24,3 +24,12 @@
 ###< lexik/jwt-authentication-bundle ###
 
 .env
+
+# Configuration Docker locale et secrets
+.env.app
+.env.db
+
+# Export local de la base de données
+/garage.sql
+
+.env.test
