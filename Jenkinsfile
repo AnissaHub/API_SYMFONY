@@ -1,6 +1,13 @@
 pipeline {
     agent any
 
+    environment {
+        APP_ENV     = 'test'
+        APP_SECRET  = 'jenkins_test_secret'
+        DEFAULT_URI = 'http://localhost'
+        DATABASE_URL = credentials('symfony-database-url')
+    }
+
     stages {
 
         stage('Verification de l environnement') {
@@ -19,36 +26,16 @@ pipeline {
 
         stage('Installation des dependances') {
             steps {
-                withEnv([
-                    'APP_ENV=test',
-                    'APP_DEBUG=0',
-                    'APP_SECRET=jenkins_test_secret',
-                    'DEFAULT_URI=http://localhost'
-                ]) {
-                    sh '''
-                        touch .env
-                        composer install --no-interaction --prefer-dist
-                    '''
-                }
+                sh '''
+                    touch .env
+                    composer install --no-interaction --prefer-dist
+                '''
             }
         }
 
         stage('Tests PHPUnit') {
             steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'symfony-database-url',
-                        variable: 'DATABASE_URL'
-                    )
-                ]) {
-                    withEnv([
-                        'APP_ENV=test',
-                        'APP_SECRET=jenkins_test_secret',
-                        'DEFAULT_URI=http://localhost'
-                    ]) {
-                        sh 'php bin/phpunit'
-                    }
-                }
+                sh 'php bin/phpunit'
             }
         }
 
