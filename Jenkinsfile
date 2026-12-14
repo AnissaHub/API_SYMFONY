@@ -18,17 +18,23 @@ pipeline {
             }
         }
 
-       stage('Installation des dependances') {
+       
+stage('Installation des dependances') {
     steps {
         withEnv([
             'APP_ENV=test',
+            'APP_DEBUG=0',
             'APP_SECRET=jenkins_test_secret',
-            'DATABASE_URL=mysql://symfony:motdepasse@database:3306/garage?serverVersion=8.4.0&charset=utf8mb4'
+            'DATABASE_URL=mysql://symfony:SymfonyDb2026Local@database:3306/garage?serverVersion=8.4.0&charset=utf8mb4'
         ]) {
-            sh 'composer install --no-interaction --prefer-dist'
+            sh '''
+                touch .env
+                composer install --no-interaction --prefer-dist
+            '''
         }
     }
 }
+
 
         stage('Tests PHPUnit') {
             steps {
