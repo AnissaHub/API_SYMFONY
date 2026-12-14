@@ -2,10 +2,13 @@ pipeline {
     agent any
 
     environment {
-        APP_ENV     = 'test'
-        APP_SECRET  = 'jenkins_test_secret'
-        DEFAULT_URI = 'http://localhost'
-        DATABASE_URL = credentials('symfony-database-url')
+        APP_ENV        = 'test'
+        APP_SECRET     = 'jenkins_test_secret'
+        DEFAULT_URI    = 'http://localhost'
+        DATABASE_URL   = credentials('symfony-database-url')
+        JWT_SECRET_KEY = "${WORKSPACE}/config/jwt/private.pem"
+        JWT_PUBLIC_KEY = "${WORKSPACE}/config/jwt/public.pem"
+        JWT_PASSPHRASE = 'jenkins_test_passphrase'
     }
 
     stages {
@@ -30,6 +33,12 @@ pipeline {
                     touch .env
                     composer install --no-interaction --prefer-dist
                 '''
+            }
+        }
+
+        stage('Generation des cles JWT') {
+            steps {
+                sh 'php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction'
             }
         }
 
