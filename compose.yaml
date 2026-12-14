@@ -24,3 +24,17 @@ services:
       - "127.0.0.1:3307:3306"
     env_file:
       - .env.db
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./garage.sql:/docker-entrypoint-initdb.d/01-garage.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h 127.0.0.1 -uroot -p"$${MYSQL_ROOT_PASSWORD}" --silent'
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mysql_data:

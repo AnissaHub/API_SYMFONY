@@ -1,0 +1,62 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Verification de l environnement') {
+            steps {
+                sh 'php -v'
+                sh 'composer --version'
+                sh 'php -m'
+            }
+        }
+
+        stage('Recuperation du code') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Installation des dependances') {
+            steps {
+                sh 'composer install --no-interaction --prefer-dist'
+            }
+        }
+
+        stage('Tests PHPUnit') {
+            steps {
+                withCredentials([
+                    string(
+                        //permet à Jenkins de récupérer le secret MySQL enregistrè
+                        credentialsId: 'symfony-database-url',
+                        
+                        variable: 'DATABASE_URL'
+                    )
+                ]) {
+                    withEnv(['APP_ENV=test']) {
+                        sh 'php bin/phpunit'
+                    }
+                }
+            }
+        }
+
+        stage('Verification syntaxe PHP') {
+            steps {
+                sh '''
+                    find src tests -name "*.php" -print0 | xargs -0 -n1 php -l
+                '''
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline Symfony termine avec succes !'
+        }
+
+        failure {
+            echo 'Echec du pipeline Symfony.'
+        }
+    }
+}
