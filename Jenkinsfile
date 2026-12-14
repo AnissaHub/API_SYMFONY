@@ -42,6 +42,19 @@ pipeline {
             }
         }
 
+        stage('Verification DATABASE_URL') {
+    steps {
+        sh '''
+            php -r '
+            $url = parse_url(getenv("DATABASE_URL"));
+            echo "Hote : " . ($url["host"] ?? "ABSENT") . PHP_EOL;
+            echo "Port : " . ($url["port"] ?? "ABSENT") . PHP_EOL;
+            echo "Base : " . ltrim($url["path"] ?? "", "/") . PHP_EOL;
+            '
+        '''
+    }
+}
+
         stage('Tests PHPUnit') {
             steps {
                 sh 'php bin/phpunit'
