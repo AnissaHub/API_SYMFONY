@@ -88,7 +88,7 @@ pipeline {
         }
     }
 
-    // Actions exécutées après la fin du pipeline
+    // Actions exécutées après la fin du pipeline    
     post {
 
         // Exécuté si toutes les étapes sont réussies
