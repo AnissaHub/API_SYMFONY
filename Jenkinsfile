@@ -40,6 +40,7 @@ pipeline {
         }
 
         // Étape 2 : Récupération du code source depuis GitHub
+          // Étape 2 : Récupération du code source depuis GitHub
         stage('Recuperation du code') {
             steps {
                 // Récupère le code de la branche sélectionnée par Jenkins
