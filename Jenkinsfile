@@ -101,7 +101,7 @@ pipeline {
             echo 'Echec du pipeline Symfony.'
         }
 
-        // Exécuté dans tous les cas, succès ou échec
+        // Exécuté dans tous les cas : succès ou échec
         always {
             echo 'Execution du pipeline terminee.'
         }
