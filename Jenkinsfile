@@ -1,4 +1,3 @@
-```groovy
 // Déclaration du pipeline Jenkins
 pipeline {
 
@@ -108,4 +107,3 @@ pipeline {
         }
     }
 }
-```
