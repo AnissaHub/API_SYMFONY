@@ -96,7 +96,7 @@ pipeline {
             echo 'Pipeline Symfony termine avec succes !'
         }
 
-        // Exécuté si une étape échoue
+        
         failure {
             echo 'Echec du pipeline Symfony.'
         }
