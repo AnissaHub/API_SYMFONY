@@ -1,3 +1,4 @@
+
 // Déclaration du pipeline Jenkins
 pipeline {
 
@@ -39,7 +40,6 @@ pipeline {
         }
 
         // Étape 2 : Récupération du code source depuis GitHub
-          // Étape 2 : Récupération du code source depuis GitHub
         stage('Recuperation du code') {
             steps {
                 // Récupère le code de la branche sélectionnée par Jenkins
@@ -51,10 +51,10 @@ pipeline {
         stage('Installation des dependances') {
             steps {
                 sh '''
-                    // Crée un fichier .env si celui-ci est absent
+                    # Crée un fichier .env si celui-ci est absent
                     touch .env
 
-                    // Installe les dépendances définies dans composer.json
+                    # Installe les dépendances définies dans composer.json
                     composer install --no-interaction --prefer-dist
                 '''
             }
@@ -80,8 +80,8 @@ pipeline {
         stage('Verification syntaxe PHP') {
             steps {
                 sh '''
-                    // Recherche les fichiers PHP dans src et tests
-                    // Vérifie leur syntaxe avec php -l
+                    # Recherche les fichiers PHP dans src et tests
+                    # Vérifie leur syntaxe avec php -l
                     find src tests -name "*.php" -print0 | xargs -0 -n1 php -l
                 '''
             }
