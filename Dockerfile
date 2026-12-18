@@ -52,7 +52,8 @@ ENV COMPOSER_MEMORY_LIMIT=-1
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
-    --no-interaction
+    --no-interaction \
+    --no-scripts
 
 # Permissions Symfony
 RUN mkdir -p var/cache var/log \
