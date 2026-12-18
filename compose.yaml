@@ -1,8 +1,6 @@
 services:
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: api_symfony-app:latest
     container_name: api_symfony_app
     restart: unless-stopped
     env_file:

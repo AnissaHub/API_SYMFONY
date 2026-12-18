@@ -86,6 +86,27 @@ pipeline {
                 '''
             }
         }
+
+        // Étape 7 : Construction de l'image Docker après validation des tests
+        stage('Construction image Docker') {
+            steps {
+                // Construit l'image à partir du code récupéré dans WORKSPACE
+                sh 'docker build -t api_symfony-app:latest .'
+            }
+        }
+
+        // Étape 8 : Déploiement de l'application Symfony
+        stage('Deploiement Docker') {
+            steps {
+                // Met à jour le conteneur Symfony avec l'image construite
+                sh '''
+                    docker compose \
+                        -p api_symfony \
+                        -f /workspace/API_SYMFONY/compose.yaml \
+                        up -d --no-build --no-deps app
+                '''
+            }
+        }
     }
 
     // Actions exécutées après la fin du pipeline
@@ -94,11 +115,13 @@ pipeline {
         // Exécuté si toutes les étapes sont réussies
         success {
             echo 'Pipeline Symfony termine avec succes !'
+            echo 'Application deployee sur http://localhost:8082'
         }
 
-        
+        // Exécuté si une étape échoue
         failure {
             echo 'Echec du pipeline Symfony.'
+            echo 'Le deploiement ne sera pas execute si une etape precedente echoue.'
         }
 
         // Exécuté dans tous les cas : succès ou échec
