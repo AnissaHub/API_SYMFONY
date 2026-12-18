@@ -1,4 +1,3 @@
-
 // Déclaration du pipeline Jenkins
 pipeline {
 
