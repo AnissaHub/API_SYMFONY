@@ -132,13 +132,11 @@ pipeline {
             echo "Image publiee sur Docker Hub : ${DOCKER_IMAGE}"
             echo 'Application disponible sur http://localhost:8082'
         }
-
         // Exécuté si une étape échoue
         failure {
             echo 'Echec du pipeline Symfony.'
             echo 'Le deploiement ne sera pas execute si une etape precedente echoue.'
         }
-
         // Exécuté dans tous les cas : succès ou échec
         always {
             echo 'Execution du pipeline terminee.'
