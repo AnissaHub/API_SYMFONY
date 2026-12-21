@@ -2,7 +2,6 @@
 pipeline {
     // Jenkins utilise un agent disponible pour exécuter le pipeline
     agent any
-
     // Variables d'environnement utilisées pendant l'exécution
     environment {
         APP_ENV        = 'test'
