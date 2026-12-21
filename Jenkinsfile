@@ -1,6 +1,5 @@
 // Déclaration du pipeline Jenkins
 pipeline {
-
     // Jenkins utilise un agent disponible pour exécuter le pipeline
     agent any
 
@@ -19,21 +18,18 @@ pipeline {
 
         // Phrase secrète utilisée pour protéger la clé privée JWT
         JWT_PASSPHRASE = 'jenkins_test_passphrase'
+
+        // Nom de l'image Docker Hub
+        DOCKER_IMAGE = 'anissabr/api_symfony:latest'
     }
 
-    // Définition des différentes étapes du pipeline
     stages {
 
         // Étape 1 : Vérification de l'environnement Jenkins
         stage('Verification de l environnement') {
             steps {
-                // Affiche la version de PHP
                 sh 'php -v'
-
-                // Vérifie la version de Composer
                 sh 'composer --version'
-
-                // Affiche les extensions PHP installées
                 sh 'php -m'
             }
         }
@@ -41,7 +37,6 @@ pipeline {
         // Étape 2 : Récupération du code source depuis GitHub
         stage('Recuperation du code') {
             steps {
-                // Récupère le code de la branche sélectionnée par Jenkins
                 checkout scm
             }
         }
@@ -62,7 +57,6 @@ pipeline {
         // Étape 4 : Génération des clés JWT nécessaires à l'application
         stage('Generation des cles JWT') {
             steps {
-                // Génère les clés si elles n'existent pas déjà
                 sh 'php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction'
             }
         }
@@ -70,7 +64,6 @@ pipeline {
         // Étape 5 : Exécution des tests automatisés PHPUnit
         stage('Tests PHPUnit') {
             steps {
-                // Lance les tests du projet Symfony
                 sh 'php bin/phpunit'
             }
         }
@@ -86,18 +79,40 @@ pipeline {
             }
         }
 
-        // Étape 7 : Construction de l'image Docker après validation des tests
+        // Étape 7 : Construction de l'image Docker de l'application
         stage('Construction image Docker') {
             steps {
-                // Construit l'image à partir du code récupéré dans WORKSPACE
-                sh 'docker build -t api_symfony-app:latest .'
+                sh 'docker build -t $DOCKER_IMAGE .'
             }
         }
 
-        // Étape 8 : Déploiement de l'application Symfony
-        stage('Deploiement Docker') {
+        // Étape 8 : Connexion et publication de l'image sur Docker Hub
+        stage('Publication sur Docker Hub') {
             steps {
-                // Met à jour le conteneur Symfony avec l'image construite
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKERHUB_USERNAME',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        # Connexion à Docker Hub avec le token Jenkins
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            --username "$DOCKERHUB_USERNAME" \
+                            --password-stdin
+
+                        # Envoi de l'image Docker sur Docker Hub
+                        docker push $DOCKER_IMAGE
+
+                        # Déconnexion de Docker Hub
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        // Étape 9 : Déploiement local avec Docker Compose
+        stage('Deploiement Docker local') {
+            steps {
                 sh '''
                     docker compose \
                         -p api_symfony \
@@ -114,7 +129,8 @@ pipeline {
         // Exécuté si toutes les étapes sont réussies
         success {
             echo 'Pipeline Symfony termine avec succes !'
-            echo 'Application deployee sur http://localhost:8082'
+            echo "Image publiee sur Docker Hub : ${DOCKER_IMAGE}"
+            echo 'Application disponible sur http://localhost:8082'
         }
 
         // Exécuté si une étape échoue

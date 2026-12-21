@@ -33,3 +33,10 @@
 /garage.sql
 
 .env.test
+.git/
+.gitignore
+.env.dev
+.env.test.local
+.env.prod.local
+.idea/
+.vscode/

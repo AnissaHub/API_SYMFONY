@@ -1,6 +1,6 @@
 services:
   app:
-    image: api_symfony-app:latest
+    image: anissabr/api_symfony:latest
     container_name: api_symfony_app
     restart: unless-stopped
     env_file:
