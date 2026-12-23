@@ -122,6 +122,7 @@ pipeline {
             }
         }
 
+
         // Étape 10 : Déconnexion de Docker Hub
         stage('Deconnexion Docker Hub') {
             when { branch 'jenkins' }
@@ -165,6 +166,7 @@ pipeline {
             echo 'Echec du pipeline Symfony.'
             echo 'Le deploiement ne sera pas execute si une etape precedente echoue.'
         }
+
 
         // Exécuté dans tous les cas : succès ou échec
         always {
