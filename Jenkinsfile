@@ -166,7 +166,7 @@ pipeline {
             echo 'Le deploiement ne sera pas execute si une etape precedente echoue.'
         }
 
-        // Exécuté dans tous les cas : succès ou échec
+        // Exécuté dans tous les cas succès ou échec
         always {
             echo 'Execution du pipeline terminee.'
         }
